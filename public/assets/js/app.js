@@ -91,7 +91,7 @@ document.addEventListener('click', async (e) => {
 /* PWA */
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__install = e; });
 addEventListener('appinstalled', () => { window.__install = null; document.getElementById('inst')?.setAttribute('hidden', ''); });
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.css').catch(() => {}));
 
 (async () => {
   try { await boot(); } catch (e) { app.innerHTML = '<div class="login"><div class="card"><h1>Offline</h1><p class="muted">Tidak dapat terhubung ke server.</p></div></div>'; return; }

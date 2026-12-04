@@ -6,3 +6,12 @@ RewriteRule ^(.*)$ public/$1 [L]
 <FilesMatch "\.(md|sql|json\.bak|lock|ps1)$">
 Require all denied
 </FilesMatch>
+# Manifest PWA sengaja bernama .css: hosting gratis menampilkan halaman "bot challenge" untuk permintaan tanpa cookie
+# ke file .json/.js, tetapi tidak untuk .css/.png/.svg. Server pemasang WebAPK Google mengunduh manifest tanpa cookie.
+<FilesMatch "^manifest\.css$">
+ForceType application/manifest+json
+</FilesMatch>
+# Service worker juga disajikan sebagai .css (MIME dipaksa JavaScript) agar tidak terkena halaman challenge itu.
+<FilesMatch "^sw\.css$">
+ForceType application/javascript
+</FilesMatch>

@@ -10,14 +10,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 function Ask($label, $cur) { if ($cur) { return $cur }; $v = Read-Host $label; if (-not $v) { throw "$label wajib diisi" }; return $v }
-function AskSecret($label) { $s = Read-Host $label -AsSecureString; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { return [Runtime.InteropServices.Marshal]::PtrToStringAuto($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) } }
+function AskSecret($label, $envName) { if ($envName -and [Environment]::GetEnvironmentVariable($envName)) { return [Environment]::GetEnvironmentVariable($envName) }; $s = Read-Host $label -AsSecureString; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { return [Runtime.InteropServices.Marshal]::PtrToStringAuto($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) } }
 function PhpStr($v) { $bs = [string][char]92; return "'" + $v.Replace($bs, $bs + $bs).Replace("'", $bs + "'") + "'" }
 
 $Domain = Ask 'Domain subdomain (mis. splitbill.example.com)' $Domain
 $DbHost = Ask 'MySQL host (mis. sql123.infinityfree.com)' $DbHost
 $DbName = Ask 'MySQL nama database (mis. if0_12345_splitbill)' $DbName
 $DbUser = Ask 'MySQL username (mis. if0_12345)' $DbUser
-$DbPass = if ($DryRun) { 'dry-run' } else { AskSecret 'MySQL password (panel InfinityFree)' }
+$DbPass = if ($DryRun) { 'dry-run' } else { AskSecret 'MySQL password (panel InfinityFree)' 'SB_DB_PASS' }
 
 # ---- 1. staging ----
 $stage = Join-Path $env:TEMP 'splitbill-deploy'
@@ -60,7 +60,7 @@ if ($DryRun) { Write-Host '[DryRun] tidak ada yang diunggah.'; $files | ForEach-
 $FtpHost = Ask 'FTP host (panel InfinityFree, mis. ftpupload.net)' $FtpHost
 $FtpUser = Ask 'FTP username' $FtpUser
 $RemoteDir = Ask 'Folder tujuan di server (biasanya /namadomain/htdocs)' $RemoteDir
-$cred = New-Object Net.NetworkCredential($FtpUser, (AskSecret 'FTP password'))
+$cred = New-Object Net.NetworkCredential($FtpUser, (AskSecret 'FTP password' 'SB_FTP_PASS'))
 $base = $RemoteDir.Trim('/')
 function Ftp($method, $path, $bytes) {
   for ($i = 1; $i -le 3; $i++) {
@@ -75,7 +75,7 @@ function Ftp($method, $path, $bytes) {
 $made = @{}
 foreach ($f in $files) {
   $rel = ($f.FullName.Substring($stage.Length + 1) -replace '\\', '/')
-  $dir = ''; foreach ($seg in (Split-Path $rel -Parent) -split '[\/]') { if (-not $seg) { continue }; $dir = if ($dir) { "$dir/$seg" } else { $seg }; if (-not $made[$dir]) { try { Ftp 'MKD' "$base/$dir" $null } catch {} ; $made[$dir] = $true } }
+  $dir = ''; foreach ($seg in (Split-Path $rel -Parent) -split '[/\\]') { if (-not $seg) { continue }; $dir = if ($dir) { "$dir/$seg" } else { $seg }; if (-not $made[$dir]) { try { Ftp 'MKD' "$base/$dir" $null } catch { if ("$_" -notmatch '550|exist') { Write-Host "  (MKD $dir : $($_.Exception.InnerException.Message)$($_.Exception.Message))" } } ; $made[$dir] = $true; Start-Sleep -Milliseconds 500 } }
   Ftp 'STOR' "$base/$rel" ([IO.File]::ReadAllBytes($f.FullName))
   Write-Host "  ↑ $rel"
 }
@@ -83,6 +83,7 @@ Write-Host "`nSelesai diunggah. Langkah berikut:"
 Write-Host "  1. Buka  https://$Domain/install.php"
 Write-Host "  2. Kunci instalasi: $key"
 Write-Host "  3. Isi username & password Super Admin (pilih sendiri), klik Pasang."
+if ($env:SB_NOPROMPT) { Remove-Item $stage -Recurse -Force; Write-Host 'Mode tanpa prompt: install.php TIDAK dihapus - hapus setelah instalasi.'; return }
 $null = Read-Host 'Setelah instalasi sukses, tekan Enter untuk MENGHAPUS install.php dari server'
 try { Ftp 'DELE' "$base/public/install.php" $null; Write-Host 'install.php dihapus dari server.' } catch { Write-Host 'Gagal menghapus otomatis; hapus public/install.php lewat File Manager.' }
 Remove-Item $stage -Recurse -Force

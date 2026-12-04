@@ -93,6 +93,7 @@ input[type=file]{padding:10px 14px;min-height:0}
 .toasts{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{pointer-events:auto;max-width:min(92vw,440px);padding:12px 18px;border-radius:20px;background:var(--cream);color:var(--ink);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:in .2s}
 .toast.bad{background:var(--pink)}.toast.ok{background:var(--mint)}
+#app>#view{grid-column:1/-1}
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(420px,100%);padding:28px 24px}
 .login h1{font-size:34px;color:var(--peach);margin-bottom:4px}

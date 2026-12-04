@@ -3,3 +3,4 @@ storage/uploads/*/*
 storage/sessions/*
 storage/backups/*
 !storage/**/.gitkeep
+storage/vapid.json

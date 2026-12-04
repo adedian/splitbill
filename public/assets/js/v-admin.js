@@ -39,6 +39,7 @@ export async function members() {
   };
 }
 
+import { refreshPushBox } from './push.js';
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // Tombol selalu bisa ditekan: pakai prompt bawaan bila browser menyediakannya, jika tidak tampilkan petunjuk manual.
@@ -61,13 +62,14 @@ export async function profile() {
     title: 'Profil', nav: '/profile', live: false,
     html: html`<div class="card center">${avatar(u, 84)}<div class="bold" style="font-size:22px;margin-top:10px">${u.name}</div><div class="muted small">@${u.username} · ${roleLabel(u.role)}</div></div>
       <div class="card"><h3 style="margin-bottom:12px">Ubah profil</h3>${form(u, true)}</div>
+      <div class="card" id="pushbox"><p class="muted small">Memeriksa notifikasi…</p></div>
       <a class="item" href="#/members">${ic('users')}<div class="grow t">Anggota</div>${ic('chev')}</a>
       ${isAdmin() ? html`<a class="item" href="#/log">${ic('log')}<div class="grow t">Log aktivitas</div>${ic('chev')}</a><a class="item" href="#/settings">${ic('set')}<div class="grow t">Pengaturan aplikasi</div>${ic('chev')}</a>` : ''}
       <button type="button" class="btn block" id="inst" ${isStandalone() ? raw('hidden') : ''} style="margin-bottom:12px">${ic('plus')} Pasang aplikasi di perangkat</button>
       <button class="btn danger block" data-logout>${ic('out')} Keluar</button>`,
     bind(r) {
       const f = $('#uf', r); f.onsubmit = (e) => { e.preventDefault(); busy($('button[type=submit]', f), () => saveUser(f, u.id, () => {}, true)); };
-      $('#inst', r).onclick = installApp;
+      $('#inst', r).onclick = installApp; refreshPushBox();
     },
   };
 }

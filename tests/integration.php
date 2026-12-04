@@ -124,4 +124,17 @@ t('Event realtime hanya untuk penerima berhak', function () use ($Z, $A) {
   ok((int)Db::val("SELECT COUNT(*) FROM realtime_events WHERE user_id=? AND type IN('trx','payment','period')", [$Z]) === 0, 'Zaki (non-peserta) tak menerima event keuangan');
   ok((int)Db::val("SELECT COUNT(*) FROM realtime_events WHERE user_id=? AND type='trx'", [$A]) > 0, 'Ade menerima event trx');
 });
+t('Web Push: langganan per perangkat, validasi endpoint, privasi antar pengguna', function () use ($A, $N) {
+  $k = fn() => WebPush::b64u("\x04" . random_bytes(64));
+  $sub = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/abc123', 'keys' => ['p256dh' => $k(), 'auth' => WebPush::b64u(random_bytes(16))]];
+  act($A); ok(strlen(WebPush::unb64u(PushController::key([], [])['key'])) === 65, 'kunci publik VAPID 65 byte');
+  ok(PushController::subscribe([], $sub)['devices'] === 1, 'Ade berlangganan');
+  PushController::subscribe([], $sub); ok((int)Db::val('SELECT COUNT(*) FROM push_subscriptions') === 1, 'endpoint sama tidak diduplikasi');
+  err(fn() => PushController::subscribe([], ['endpoint' => 'https://evil.example.com/x'] + $sub), 422, 'endpoint di luar layanan push ditolak');
+  err(fn() => PushController::subscribe([], ['keys' => ['p256dh' => 'abc', 'auth' => 'x']] + $sub), 422, 'kunci tidak valid ditolak');
+  act($N); PushController::unsubscribe([], ['endpoint' => $sub['endpoint']]); ok((int)Db::val('SELECT COUNT(*) FROM push_subscriptions') === 1, 'Nissa tak bisa menghapus langganan Ade');
+  err(fn() => PushController::test([], []), 404, 'uji tanpa perangkat → 404');
+  act($A); PushController::unsubscribe([], ['endpoint' => $sub['endpoint']]); ok((int)Db::val('SELECT COUNT(*) FROM push_subscriptions') === 0, 'Ade berhenti berlangganan');
+  Notify::push($A, 'trx', 'Uji', 'tanpa langganan', '#/notif'); Push::flush(); ok(true, 'Notify tanpa langganan tidak error');
+});
 echo $fail ? "\n$fail GAGAL dari $n pemeriksaan\n" : "\nSEMUA LULUS ($n pemeriksaan)\n"; exit($fail ? 1 : 0);

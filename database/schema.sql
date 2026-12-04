@@ -205,4 +205,15 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
   PRIMARY KEY (ikey, user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Langganan Web Push (satu baris per perangkat/browser)
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  endpoint_hash CHAR(64) NOT NULL,
+  endpoint TEXT NOT NULL, p256dh VARCHAR(120) NOT NULL, auth VARCHAR(40) NOT NULL, ua VARCHAR(200) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, last_ok_at DATETIME NULL,
+  UNIQUE KEY (endpoint_hash), KEY (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT IGNORE INTO application_settings(skey,svalue) VALUES ('app_name','Split Bill'),('default_mode','excel');

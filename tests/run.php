@@ -89,5 +89,25 @@ t('Perubahan total dibayar memperbarui seluruh alokasi', function () {
   $x = AllocationService::calc($i, '200000'); $y = AllocationService::calc($i, '150000');
   ok($x['share'][N] === '200000.00000000' || bccomp($x['share'][N], '100000', 4) === 0, 'sebelum'); ok(bccomp($y['share'][N], '75000', 4) === 0 && bccomp($y['share'][A], '75000', 4) === 0, 'sesudah');
 });
+t('Web Push: vektor RFC 8291 (enkripsi aes128gcm) & VAPID', function () {
+  $u = fn($s) => WebPush::unb64u($s);
+  $asPriv = $u('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'); $asPub = $u('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8');
+  $uaPriv = $u('q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94'); $uaPub = $u('BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4');
+  $auth = $u('BTBZMqHH6r4Tts7J_aSIgg'); $salt = $u('DGv6ra1nlYgDCS1FRnbzlw'); $msg = 'When I grow up, I want to be a watermelon';
+  $body = WebPush::encrypt($msg, $uaPub, $auth, ['as_pem' => WebPush::privPem($asPriv, $asPub), 'as_pub' => $asPub, 'salt' => $salt]);
+  ok(WebPush::b64u($body) === 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', 'badan terenkripsi identik dengan contoh RFC 8291');
+  ok(WebPush::decrypt($body, WebPush::privPem($uaPriv, $uaPub), $uaPub, $auth) === $msg, 'dekripsi di sisi penerima = plaintext');
+  $r = WebPush::encrypt('Halo ✓ Rp150.000', $uaPub, $auth);
+  ok($r !== WebPush::encrypt('Halo ✓ Rp150.000', $uaPub, $auth), 'kunci ephemeral & salt acak tiap pesan');
+  ok(WebPush::decrypt($r, WebPush::privPem($uaPriv, $uaPub), $uaPub, $auth) === 'Halo ✓ Rp150.000', 'round-trip unicode');
+  $jwt = explode('.', WebPush::jwt('https://fcm.googleapis.com', WebPush::privPem($asPriv, $asPub), 'mailto:a@b.c'));
+  ok(count($jwt) === 3 && strlen($u($jwt[2])) === 64, 'tanda tangan ES256 = 64 byte (R||S)');
+  ok(json_decode($u($jwt[1]), true)['aud'] === 'https://fcm.googleapis.com', 'aud JWT');
+  $raw = $u($jwt[2]); $int = function (string $x): string { $x = ltrim($x, "\0"); if ($x === '') $x = "\0"; return (ord($x[0]) & 0x80 ? "\0" : '') . $x; };
+  $r1 = $int(substr($raw, 0, 32)); $s1 = $int(substr($raw, 32)); $seq = "\x02" . chr(strlen($r1)) . $r1 . "\x02" . chr(strlen($s1)) . $s1;
+  ok(openssl_verify($jwt[0] . '.' . $jwt[1], "\x30" . chr(strlen($seq)) . $seq, openssl_pkey_get_public(WebPush::pubPem($asPub)), OPENSSL_ALGO_SHA256) === 1, 'tanda tangan JWT terverifikasi dengan kunci publik');
+  ok(Push::allowedEndpoint('https://fcm.googleapis.com/fcm/send/abc') && Push::allowedEndpoint('https://updates.push.services.mozilla.com/wpush/v2/x') && Push::allowedEndpoint('https://web.push.apple.com/x') && Push::allowedEndpoint('https://par02p.notify.windows.com/w/?token=1'), 'endpoint resmi diizinkan');
+  ok(!Push::allowedEndpoint('http://fcm.googleapis.com/x') && !Push::allowedEndpoint('https://evil.example.com/x') && !Push::allowedEndpoint('https://fcm.googleapis.com.evil.com/x') && !Push::allowedEndpoint('https://127.0.0.1/x') && !Push::allowedEndpoint('https://fcm.googleapis.com:8443/x'), 'endpoint di luar layanan push ditolak (SSRF)');
+});
 echo $fail ? "\n$fail GAGAL dari $n pemeriksaan\n" : "\nSEMUA LULUS ($n pemeriksaan)\n";
 exit($fail ? 1 : 0);

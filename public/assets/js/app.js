@@ -1,5 +1,6 @@
 import { S, html, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
 import { EATER } from './eater.js';
+import { initPushUi, syncPush } from './push.js';
 import home from './v-home.js';
 import { trxList, trxForm, trxDetail } from './v-trx.js';
 import report from './v-report.js';
@@ -94,6 +95,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 
 (async () => {
   try { await boot(); } catch (e) { app.innerHTML = '<div class="login"><div class="card"><h1>Offline</h1><p class="muted">Tidak dapat terhubung ke server.</p></div></div>'; return; }
-  if (S.user) startRealtime();
+  initPushUi();
+  if (S.user) { startRealtime(); syncPush(); }
   await render();
 })();

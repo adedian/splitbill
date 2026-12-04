@@ -22,6 +22,7 @@ $routes = [
   'GET notifications' => 'MiscController@notifications', 'POST notifications/read' => 'MiscController@readNotif', 'POST notifications/:id/read' => 'MiscController@readNotif',
   'GET events' => 'MiscController@events', 'GET activity' => 'MiscController@activity', 'GET settings' => 'MiscController@settings', 'POST settings' => 'MiscController@saveSettings',
   'GET file/:kind/:name' => 'MiscController@file',
+  'GET push/key' => 'PushController@key', 'POST push/subscribe' => 'PushController@subscribe', 'POST push/unsubscribe' => 'PushController@unsubscribe', 'POST push/test' => 'PushController@test',
 ];
 $method = $_SERVER['REQUEST_METHOD']; $path = trim((string)($_GET['r'] ?? ''), '/');
 $handler = null; $params = [];

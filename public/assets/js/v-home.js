@@ -1,13 +1,16 @@
 import { S, html, raw, ic, GET, rp, fdate, ftime, avatar, uname, user, tag, empty, isAdmin } from './core.js';
 
+import { shouldPromo, pushPromoHtml } from './push.js';
+
 export default async function home() {
-  const d = await GET('dashboard');
+  const [d, promo] = await Promise.all([GET('dashboard'), shouldPromo()]);
   const members = S.users.filter((u) => u.is_active && u.id !== S.user.id).slice(0, 4);
   const first = S.user.name.split(' ')[0];
   const net = d.receive - d.owe;
   return {
     title: `Halo, ${first}`, nav: '/',
     html: html`
+    ${promo ? pushPromoHtml() : ''}
     <div class="card peach row sp" style="align-items:stretch">
       <div class="grow stack" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
         <div><div class="small">Hutang saya</div><div class="big">${rp(d.owe)}</div>

@@ -8,6 +8,9 @@ return [
     'pass' => getenv('SB_DB_PASS') ?: '',
   ],
   'app' => ['name' => 'Split Bill', 'tz' => 'Asia/Jakarta', 'debug' => false],
+  'realtime' => 'sse',   // 'sse' | 'poll' (hosting gratis: gunakan 'poll')
+  'poll_ms' => 8000,
+  'install_key' => null, // kunci installer web (isi di config/local.php)
   'session_days' => 14,
   'upload_max' => 4 * 1024 * 1024,
 ];

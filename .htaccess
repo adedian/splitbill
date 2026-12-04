@@ -1,4 +1,8 @@
 Options -Indexes
-<FilesMatch "\.(md|sql|json\.bak|lock)$">
+# Sajikan aplikasi dari public/ walau document root = folder proyek (InfinityFree: htdocs)
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !(^|/)public/
+RewriteRule ^(.*)$ public/$1 [L]
+<FilesMatch "\.(md|sql|json\.bak|lock|ps1)$">
 Require all denied
 </FilesMatch>

@@ -74,7 +74,7 @@ export const GET = (r) => api('GET', r);
 export const POST = (r, b, o) => api('POST', r, b, o);
 export async function boot(quiet = false) {
   const d = await api('GET', 'me', undefined, { quiet: true });
-  S.csrf = d.csrf; S.user = d.user; S.last = d.last_event; S.unread = d.unread; S.appName = d.app_name;
+  S.csrf = d.csrf; S.user = d.user; S.last = d.last_event; S.unread = d.unread; S.appName = d.app_name; S.rt = d.realtime; S.pollMs = d.poll_ms || 8000;
   if (S.user) { try { setUsers(await GET('users')); } catch {} }
   return d;
 }
@@ -132,15 +132,15 @@ export function updateBadge() { document.querySelectorAll('[data-badge]').forEac
 export function startRealtime() {
   stopRealtime(); if (!S.user) return;
   const mark = (on) => { const c = $('.conn'); if (on) c?.remove(); else if (!c) { const d = document.createElement('div'); d.className = 'conn'; d.textContent = 'Menyambung ulang…'; document.body.append(d); } };
-  if (window.EventSource && errs < 6) {
+  if (S.rt !== 'poll' && window.EventSource && errs < 6) {
     es = new EventSource('stream.php?since=' + S.last);
     es.onopen = () => { errs = 0; clearTimeout(bt); mark(true); };
     es.onmessage = null;
     es.addEventListener('msg', (e) => { S.last = Number(e.lastEventId) || S.last; const d = JSON.parse(e.data); handle(d.type, d.payload); });
     es.onerror = () => { clearTimeout(bt); bt = setTimeout(() => mark(false), 6000); if (!document.hidden && ++errs >= 6) { es.close(); startRealtime(); } };
   } else {
-    const tick = async () => { try { const d = await api('GET', 'events?since=' + S.last, undefined, { quiet: true }); mark(true); S.last = d.last; d.events.forEach((e) => handle(e.type, e.payload)); } catch (e) { mark(false); } };
-    pollT = setInterval(tick, 3000);
+    const tick = async () => { if (document.hidden) return; try { const d = await api('GET', 'events?since=' + S.last, undefined, { quiet: true }); mark(true); S.last = d.last; d.events.forEach((e) => handle(e.type, e.payload)); } catch (e) { mark(false); } };
+    pollT = setInterval(tick, S.pollMs || 8000);
   }
 }
 export function stopRealtime() { es?.close(); es = null; clearInterval(pollT); pollT = null; }

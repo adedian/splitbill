@@ -30,3 +30,11 @@ php tests/integration.php  # alur lengkap + akses data (DB uji splitbill_test, d
 - Realtime: `stream.php` (SSE, 25 dtk per koneksi). Jika proxy/hosting mem-buffer SSE, klien otomatis jatuh ke polling 3 dtk (`api.php?r=events`).
 - Ikon PWA: `php tools/make_icons.php`. Produksi: set HTTPS agar cookie `secure` & PWA aktif; `cfg app.debug=false`.
 - Keamanan: PDO prepared, password_hash, CSRF header, escape output, upload tervalidasi & disimpan di luar web root, file privat lewat `api.php?r=file/…` dengan cek akses, audit log, idempotency-key, kontrol versi (409), rate-limit login.
+
+## Deploy ke InfinityFree (subdomain)
+Prasyarat di panel InfinityFree: buat database MySQL (catat host `sqlXXX…`, nama DB, user, password) dan akun FTP.
+```
+powershell -ExecutionPolicy Bypass -File tools\deploy-infinityfree.ps1 -Domain splitbill.contoh.com
+```
+Skrip meminta data koneksi & password langsung di terminal (tidak disimpan/dikomit), membuat `config/local.php` (mode realtime `poll`, kunci installer acak), mengunggah via FTP, lalu menampilkan kunci instalasi. Buka `https://<domain>/install.php`, isi Super Admin, lalu skrip menghapus `install.php` dari server. Uji dulu tanpa FTP: tambahkan `-DryRun`.
+Catatan hosting gratis: SSE tidak dipakai (polling 8 dtk, berhenti saat tab tersembunyi); batas hit harian berlaku; PWA butuh HTTPS (aktifkan SSL gratis di panel).

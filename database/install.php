@@ -8,9 +8,7 @@ $pdo = new PDO("mysql:host={$c['host']};charset=utf8mb4", $c['user'], $c['pass']
 if (isset($o['reset'])) $pdo->exec("DROP DATABASE IF EXISTS `{$c['name']}`");
 $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$c['name']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 $pdo->exec("USE `{$c['name']}`");
-$sql = preg_replace('/^\s*--.*$/m', '', file_get_contents(__DIR__ . '/schema.sql'));
-$sql = preg_replace('/\s--[^\n]*/', '', $sql);
-foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $st) $pdo->exec($st);
+Installer::schema($pdo);
 echo "Skema siap di database `{$c['name']}`\n";
 if (!(int)Db::val('SELECT COUNT(*) FROM users')) {
   $user = $o['admin-user'] ?? 'admin'; $pass = is_string($o['admin-pass'] ?? null) ? $o['admin-pass'] : (isset($o['demo']) ? 'admin12345' /* hanya mode demo/uji */ : bin2hex(random_bytes(6)));

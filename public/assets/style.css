@@ -102,6 +102,8 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;cursor:pointer}
 #app>#view{grid-column:1/-1}
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(420px,100%);padding:28px 24px}
+[hidden]{display:none!important}
+.steps{margin:0 0 4px;padding-left:22px;line-height:1.6}.steps li{margin-bottom:6px}
 .eater{display:grid;place-items:center;margin:-8px 0 10px}
 .eater svg{width:min(250px,80%);height:auto;vertical-align:baseline;overflow:visible}
 .eat-belly{transform-box:fill-box;transform-origin:50% 100%;animation:eatBelly 1.6s ease-in-out infinite alternate}

@@ -89,6 +89,7 @@ document.addEventListener('click', async (e) => {
 
 /* PWA */
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__install = e; });
+addEventListener('appinstalled', () => { window.__install = null; document.getElementById('inst')?.setAttribute('hidden', ''); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 (async () => {

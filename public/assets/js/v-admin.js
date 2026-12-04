@@ -39,6 +39,22 @@ export async function members() {
   };
 }
 
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Tombol selalu bisa ditekan: pakai prompt bawaan bila browser menyediakannya, jika tidak tampilkan petunjuk manual.
+async function installApp() {
+  const ev = window.__install;
+  if (ev) {
+    window.__install = null;
+    try { ev.prompt(); const c = await ev.userChoice; if (c?.outcome === 'accepted') { toast('Aplikasi sedang dipasang'); return; } } catch { /* jatuh ke petunjuk manual */ }
+    return;
+  }
+  const steps = isIOS()
+    ? html`<li>Buka halaman ini di <b>Safari</b>.</li><li>Ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>`
+    : html`<li>Ketuk menu <b>⋮</b> (tiga titik) di pojok kanan atas Chrome.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b> untuk mengonfirmasi.</li>`;
+  sheet(html`<h2>Pasang aplikasi</h2><p class="muted" style="margin-bottom:10px">Browser belum menawarkan pemasangan otomatis. Pasang lewat langkah berikut:</p><ol class="steps">${steps}</ol><button type="button" class="btn peach block" data-close style="margin-top:16px">Mengerti</button>`);
+}
+
 export async function profile() {
   const u = S.user;
   return {
@@ -47,11 +63,11 @@ export async function profile() {
       <div class="card"><h3 style="margin-bottom:12px">Ubah profil</h3>${form(u, true)}</div>
       <a class="item" href="#/members">${ic('users')}<div class="grow t">Anggota</div>${ic('chev')}</a>
       ${isAdmin() ? html`<a class="item" href="#/log">${ic('log')}<div class="grow t">Log aktivitas</div>${ic('chev')}</a><a class="item" href="#/settings">${ic('set')}<div class="grow t">Pengaturan aplikasi</div>${ic('chev')}</a>` : ''}
-      <button class="btn block" id="inst" ${window.__install ? '' : raw('hidden')} style="margin-bottom:12px">Pasang aplikasi di perangkat</button>
+      <button type="button" class="btn block" id="inst" ${isStandalone() ? raw('hidden') : ''} style="margin-bottom:12px">${ic('plus')} Pasang aplikasi di perangkat</button>
       <button class="btn danger block" data-logout>${ic('out')} Keluar</button>`,
     bind(r) {
       const f = $('#uf', r); f.onsubmit = (e) => { e.preventDefault(); busy($('button[type=submit]', f), () => saveUser(f, u.id, () => {}, true)); };
-      $('#inst', r).onclick = async () => { window.__install?.prompt(); window.__install = null; $('#inst', r).hidden = true; };
+      $('#inst', r).onclick = installApp;
     },
   };
 }

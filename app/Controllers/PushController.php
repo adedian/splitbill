@@ -23,9 +23,15 @@ final class PushController {
   /** Kirim notifikasi uji ke semua perangkat milik sendiri; kembalikan hasil per perangkat. */
   static function test(array $p, array $in): array {
     $u = Auth::need();
-    if (!Push::enabled()) throw new HttpError(503, 'Notifikasi push tidak tersedia di server ini');
-    $r = Push::deliver([[(int)$u['id'], Push::payload('Notifikasi aktif 🎉', 'Halo ' . explode(' ', $u['name'])[0] . ', notifikasi Split Bill sudah berfungsi di perangkat ini.', '#/notif')]]);
+    if (!Push::enabled()) throw new HttpError(503, 'Notifikasi push tidak tersedia di server ini (butuh ekstensi openssl & curl)');
+    ob_start();   // peringatan PHP dari hosting tidak boleh merusak JSON
+    try {
+      $r = Push::deliver([[(int)$u['id'], Push::payload('Notifikasi aktif 🎉', 'Halo ' . explode(' ', $u['name'])[0] . ', notifikasi Split Bill sudah berfungsi di perangkat ini.', '#/notif')]]);
+    } catch (Throwable $e) {
+      error_log('Push test: ' . $e->getMessage());
+      throw new HttpError(500, 'Gagal mengirim: ' . $e->getMessage());
+    } finally { ob_end_clean(); }
     if (!$r) throw new HttpError(404, 'Belum ada perangkat yang berlangganan. Aktifkan notifikasi dulu.');
-    return ['sent' => count(array_filter($r, fn($x) => $x['status'] >= 200 && $x['status'] < 300)), 'devices' => count($r), 'status' => array_column($r, 'status')];
+    return ['sent' => count(array_filter($r, fn($x) => $x['status'] >= 200 && $x['status'] < 300)), 'devices' => count($r), 'status' => array_column($r, 'status'), 'errors' => array_values(array_unique(array_filter(WebPush::$errs)))];
   }
 }

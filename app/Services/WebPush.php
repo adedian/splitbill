@@ -75,13 +75,20 @@ final class WebPush {
     return $plain === false ? '' : substr($plain, 0, -1);   // buang pembatas 0x02
   }
 
+  /** Pesan galat terakhir per job dari sendMany (untuk diagnosis). @var array<int,string> */
+  static array $errs = [];
+
+  private static function fn_ok(string $f): bool { return function_exists($f); }
+
   /**
-   * Kirim banyak pesan paralel. $jobs: [i => ['endpoint','p256dh','auth','payload']].
-   * @return array<int,int> kode HTTP per job (0 = gagal sebelum/saat kirim)
+   * Kirim banyak pesan. $jobs: [i => ['endpoint','p256dh','auth','payload']].
+   * Paralel dengan curl_multi bila tersedia; jika hosting membatasinya, jatuh ke curl biasa berurutan.
+   * @return array<int,int> kode HTTP per job (0 = gagal sebelum/saat kirim; alasannya di self::$errs)
    */
   static function sendMany(array $jobs, int $ttl = 86400): array {
+    self::$errs = [];
     $k = self::keys(); $sub = 'mailto:' . (cfg('push.contact') ?: 'noreply@' . (parse_url('//' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST) ?: 'localhost'));
-    $mh = curl_multi_init(); $hs = []; $res = [];
+    $hs = []; $res = [];
     foreach ($jobs as $i => $j) {
       try {
         $body = self::encrypt($j['payload'], self::unb64u($j['p256dh']), self::unb64u($j['auth']));
@@ -89,12 +96,29 @@ final class WebPush {
         $c = curl_init($j['endpoint']);
         curl_setopt_array($c, [CURLOPT_POST => 1, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_FOLLOWLOCATION => 0,
           CURLOPT_HTTPHEADER => ['Authorization: vapid t=' . self::jwt($aud, $k['pem'], $sub) . ', k=' . $k['pub'], 'Content-Encoding: aes128gcm', 'Content-Type: application/octet-stream', 'TTL: ' . $ttl, 'Urgency: normal']]);
-        curl_multi_add_handle($mh, $c); $hs[$i] = $c;
-      } catch (Throwable $e) { error_log('WebPush: ' . $e->getMessage()); $res[$i] = 0; }
+        $hs[$i] = $c;
+      } catch (Throwable $e) { error_log('WebPush: ' . $e->getMessage()); $res[$i] = 0; self::$errs[$i] = $e->getMessage(); }
     }
-    do { $st = curl_multi_exec($mh, $run); if ($run) curl_multi_select($mh, 1.0); } while ($run && $st === CURLM_OK);
-    foreach ($hs as $i => $c) { $res[$i] = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE); curl_multi_remove_handle($mh, $c); curl_close($c); }
-    curl_multi_close($mh);
+    $multi = false;
+    if ($hs && self::fn_ok('curl_multi_init') && self::fn_ok('curl_multi_exec') && self::fn_ok('curl_multi_add_handle')) {
+      try {
+        $mh = curl_multi_init();
+        if ($mh) {
+          foreach ($hs as $c) curl_multi_add_handle($mh, $c);
+          do { $st = curl_multi_exec($mh, $run); if ($run && self::fn_ok('curl_multi_select')) curl_multi_select($mh, 1.0); elseif ($run) usleep(50000); } while ($run && $st === CURLM_OK);
+          foreach ($hs as $c) curl_multi_remove_handle($mh, $c);
+          curl_multi_close($mh); $multi = true;
+        }
+      } catch (Throwable $e) { error_log('WebPush multi: ' . $e->getMessage()); }
+    }
+    foreach ($hs as $i => $c) {
+      try {
+        if (!$multi) curl_exec($c);
+        $res[$i] = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+        if ($res[$i] === 0 && ($er = curl_error($c)) !== '') self::$errs[$i] = $er;
+      } catch (Throwable $e) { $res[$i] = 0; self::$errs[$i] = $e->getMessage(); }
+      curl_close($c);
+    }
     return $res;
   }
 }

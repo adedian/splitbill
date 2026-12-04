@@ -70,7 +70,7 @@ export function initPushUi() {
     try {
       if (b.hasAttribute('data-pushon')) { await enablePush(); toast('Notifikasi diaktifkan'); $('#pushpromo')?.remove(); }
       else if (b.hasAttribute('data-pushoff')) { await disablePush(); toast('Notifikasi dimatikan'); }
-      else { const r = await POST('push/test', {}); toast(r.sent ? 'Notifikasi uji dikirim — cek bilah notifikasi perangkat' : 'Server tidak berhasil mengirim (kode ' + r.status.join(',') + ')', r.sent ? '' : 'bad'); }
+      else { const r = await POST('push/test', {}); toast(r.sent ? 'Notifikasi uji dikirim — cek bilah notifikasi perangkat' : 'Server tidak berhasil mengirim (kode ' + r.status.join(',') + (r.errors && r.errors.length ? ': ' + r.errors.join('; ') : '') + ')', r.sent ? '' : 'bad'); }
     } catch (err) { toast(err.message || 'Gagal', 'bad'); }
     b.disabled = false; refreshPushBox();
   });

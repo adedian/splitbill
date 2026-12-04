@@ -1,5 +1,5 @@
 // Service worker: shell dapat dibuka offline; API/SSE tidak pernah di-cache (data keuangan selalu dari server).
-const V = 'sb-v4';
+const V = 'sb-v6';
 const SHELL = ['./', 'index.html', 'manifest.json', 'assets/style.css', 'assets/icons/favicon.svg',
   ...['app', 'core', 'eater', 'v-home','v-trx', 'v-report', 'v-period', 'v-pay', 'v-admin'].map((n) => `assets/js/${n}.js`)];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });

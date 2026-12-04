@@ -40,7 +40,7 @@ export async function trxForm({ id }) {
   return {
     title: id ? 'Ubah transaksi' : 'Transaksi baru', back: id ? '#/trx/' + id : '#/trx', live: false,
     html: html`<form id="tf" novalidate>
-      <div class="card"><div class="grid2"><label class="field"><span>Tanggal</span><input name="date" type="date" value="${st.date}" required></label>
+      <div class="card"><div class="grid2 stack"><label class="field"><span>Tanggal</span><input name="date" type="date" value="${st.date}" required></label>
         <label class="field"><span>Pemodal (yang membayar)</span><select name="capital_user_id">${userOptions(st.capital)}</select></label></div>
         <label class="field"><span>Restoran / tempat</span><input name="place" value="${st.place}" maxlength="150" placeholder="mis. Grab - Spesial Belut" required></label>
         <label class="field" style="margin:0"><span>Catatan (opsional)</span><input name="note" value="${st.note}" maxlength="500"></label></div>

@@ -9,7 +9,7 @@ export function openPaySheet(row) {
   if (room <= 0) return toast('Tidak ada sisa yang dapat dibayar (mungkin ada yang menunggu konfirmasi)', 'bad');
   sheet(html`<h2>Bayar ke ${uname(row.to)}</h2><p class="small muted" style="margin-bottom:12px">Sisa kewajiban <b>${rp(room)}</b>. Pembayaran sebagian diperbolehkan; status lunas hanya setelah dikonfirmasi penerima.</p>
     <form id="pf" novalidate><label class="field"><span>Nominal (Rp)</span><input name="amount" type="number" inputmode="numeric" min="1" max="${room}" step="1" value="${room}" required></label>
-      <div class="grid2"><label class="field"><span>Tanggal</span><input name="paid_at" type="date" value="${today()}"></label>
+      <div class="grid2 stack"><label class="field"><span>Tanggal</span><input name="paid_at" type="date" value="${today()}"></label>
         <label class="field"><span>Metode</span><select name="method">${Object.entries(METHODS).map(([k, v]) => html`<option value="${k}">${v}</option>`)}</select></label></div>
       <label class="field"><span>Catatan</span><input name="note" maxlength="255"></label>
       <label class="field"><span>Bukti transfer (JPG/PNG/WEBP/PDF, maks 4 MB)</span><input type="file" name="proof" accept="image/jpeg,image/png,image/webp,application/pdf"></label>

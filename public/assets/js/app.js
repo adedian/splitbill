@@ -1,4 +1,5 @@
 import { S, html, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
+import { EATER } from './eater.js';
 import home from './v-home.js';
 import { trxList, trxForm, trxDetail } from './v-trx.js';
 import report from './v-report.js';
@@ -11,12 +12,14 @@ const NAV = [['/', 'Beranda', 'home'], ['/trx', 'Transaksi', 'receipt'], ['/repo
 async function login() {
   return {
     shell: false, live: false, html: html`<div class="login view-in"><form class="card" id="lf" novalidate>
+      <div class="eater">${raw(EATER)}</div>
       <h1>${S.appName}</h1><p class="muted" style="margin-bottom:22px">Split bill & totalan hutang, realtime.</p>
       <label class="field"><span>Username atau email</span><input name="username" autocomplete="username" autocapitalize="none" required></label>
       <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn peach block" type="submit">Masuk</button></form></div>`,
     bind(root) {
       const f = $('#lf', root); f.username.focus();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('.eater svg', root)?.pauseAnimations?.();
       f.onsubmit = (e) => { e.preventDefault(); busy($('button', f), async () => { await POST('login', { username: f.username.value, password: f.password.value }); await boot(); startRealtime(); location.hash = '#/'; }); };
     },
   };

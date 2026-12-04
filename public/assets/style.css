@@ -96,6 +96,13 @@ input[type=file]{padding:10px 14px;min-height:0}
 #app>#view{grid-column:1/-1}
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(420px,100%);padding:28px 24px}
+.eater{display:grid;place-items:center;margin:-8px 0 10px}
+.eater svg{width:min(250px,80%);height:auto;vertical-align:baseline;overflow:visible}
+.eat-belly{transform-box:fill-box;transform-origin:50% 100%;animation:eatBelly 1.6s ease-in-out infinite alternate}
+.eat-head{animation:eatBob .8s ease-in-out infinite alternate}
+@keyframes eatBelly{to{transform:scale(1.02,1.035)}}
+@keyframes eatBob{to{transform:translateY(-1.6px)}}
+@media (prefers-reduced-motion:reduce){.eat-belly,.eat-head{animation:none}}
 .login h1{font-size:34px;color:var(--peach);margin-bottom:4px}
 .proof{display:block;max-width:100%;border-radius:16px;margin-top:8px}
 .conn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;padding:6px 14px;border-radius:14px;background:var(--pink);color:var(--ink);font-size:12px;font-weight:600}

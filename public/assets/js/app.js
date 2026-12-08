@@ -1,4 +1,4 @@
-import { S, html, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
+import { S, html, esc, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
 import { EATER } from './eater.js';
 import { initPushUi, syncPush } from './push.js';
 import home from './v-home.js';
@@ -94,8 +94,13 @@ addEventListener('appinstalled', () => { window.__install = null; document.getEl
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.css').catch(() => {}));
 
 (async () => {
-  try { await boot(); } catch (e) { app.innerHTML = '<div class="login"><div class="card"><h1>Offline</h1><p class="muted">Tidak dapat terhubung ke server.</p></div></div>'; return; }
+  try { await boot(); } catch (e) {
+    window.__sbOk?.();
+    app.innerHTML = `<div class="login"><div class="card"><h1>Tidak dapat terhubung</h1><p class="muted" style="margin-bottom:16px">${esc(e.offline ? 'Server tidak merespons.' : e.message)}</p><button class="btn peach block" id="reload" type="button">Coba lagi</button></div></div>`;
+    $('#reload')?.addEventListener('click', () => location.reload());
+    return;
+  }
   initPushUi();
   if (S.user) { startRealtime(); syncPush(); }
-  await render();
+  try { await render(); } finally { window.__sbOk?.(); try { sessionStorage.removeItem('sbreset'); } catch { /* abaikan */ } }
 })();

@@ -12,13 +12,51 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=8">
+<!-- Font tidak boleh menahan render/skrip: jaringan yang memblokir/lambat ke Google (kantor, ISP) akan membuat halaman "memuat terus". -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"></noscript>
+<script>
+/* Penjaga pemuatan: bila aplikasi tidak siap dalam 12 detik, bersihkan service worker + cache lama (sekali, otomatis),
+   lalu tampilkan penyebab & tombol coba lagi alih-alih "Memuat…" selamanya. app.js memanggil window.__sbOk() saat siap. */
+(function () {
+  var errs = [], ok = false;
+  window.__sbOk = function () { ok = true; var f = document.getElementById('sbfail'); if (f && f.parentNode) f.parentNode.removeChild(f); };
+  var add = function (m) { if (m && errs.indexOf(m) < 0 && errs.length < 6) errs.push(m); };
+  addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) add('Gagal memuat ' + String(t.src || t.href).split('/').slice(-2).join('/'));
+    else if (e.message) add(e.message);
+  }, true);
+  addEventListener('unhandledrejection', function (e) { add(e.reason && (e.reason.message || String(e.reason))); });
+  function reset() {
+    var jobs = [];
+    try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+    try { if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    var go = function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); };
+    Promise.all(jobs).then(go, go); setTimeout(go, 4000);
+  }
+  function show() {
+    if (ok || document.getElementById('sbfail')) return;
+    var tried = false; try { tried = sessionStorage.getItem('sbreset') === '1'; } catch (e) {}
+    if (!tried) { try { sessionStorage.setItem('sbreset', '1'); } catch (e) {} return reset(); }
+    var d = document.createElement('div'); d.id = 'sbfail';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#2A2440;color:#F3EFFA;font:16px/1.5 system-ui,sans-serif;text-align:center';
+    d.innerHTML = '<div style="max-width:380px"><h1 style="font-size:22px;margin:0 0 8px">Aplikasi belum bisa dimuat</h1>' +
+      '<p style="margin:0 0 14px;opacity:.8">Periksa koneksi internet, lalu coba lagi. Jika tetap gagal, kirim tangkapan layar ini ke admin.</p>' +
+      '<button id="sbretry" style="font:inherit;font-weight:600;padding:12px 22px;border:0;border-radius:12px;background:#F2C58C;color:#3A2F55;cursor:pointer">Coba lagi</button>' +
+      '<p id="sbwhy" style="margin:16px 0 0;font-size:12px;opacity:.6;word-break:break-word"></p></div>';
+    (document.body || document.documentElement).appendChild(d);
+    document.getElementById('sbwhy').textContent = (errs.length ? errs.join(' · ') : 'Tidak ada respons dari server') + ' — ' + (navigator.onLine ? 'online' : 'offline');
+    document.getElementById('sbretry').onclick = function () { try { sessionStorage.removeItem('sbreset'); } catch (e) {} reset(); };
+  }
+  setTimeout(show, 12000);
+})();
+</script>
 </head>
 <body>
 <div id="app"><div class="login"><div class="card"><h1>Split Bill</h1><p class="muted">Memuat…</p></div></div></div>
 <noscript><p style="padding:24px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
-<script type="module" src="assets/js/app.js"></script>
+<script type="module" src="assets/js/app.js?v=9"></script>
 </body>
 </html>

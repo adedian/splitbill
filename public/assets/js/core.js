@@ -60,8 +60,10 @@ export async function api(method, route, body, opt = {}) {
   if (body instanceof FormData) b = body; else if (body !== undefined) { h['Content-Type'] = 'application/json'; b = JSON.stringify(body); }
   if (opt.idem) h['Idempotency-Key'] = opt.idem;
   let res, j;
-  try { res = await fetch(url, { method, headers: h, body: b, credentials: 'same-origin' }); } catch (e) { const er = new Error('Tidak ada koneksi ke server'); er.offline = true; throw er; }
-  try { j = await res.json(); } catch { j = { ok: false, error: 'Respon server tidak valid' }; }
+  // Batas waktu: server/jaringan yang menggantung tidak boleh membuat layar "memuat" selamanya (unggahan foto diberi waktu lebih longgar).
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), body instanceof FormData ? 120000 : 25000);
+  try { res = await fetch(url, { method, headers: h, body: b, credentials: 'same-origin', signal: ac.signal }); } catch (e) { clearTimeout(to); const er = new Error(e.name === 'AbortError' ? 'Server terlalu lama merespons' : 'Tidak ada koneksi ke server'); er.offline = true; throw er; }
+  try { j = await res.json(); } catch { j = { ok: false, error: 'Respon server tidak valid' }; } finally { clearTimeout(to); }
   if (!j.ok) {
     const e = new Error(j.error || 'Gagal'); e.status = res.status; e.fields = j.fields || {}; e.data = j;
     if (res.status === 401 && !opt.quiet) { S.user = null; if (!location.hash.startsWith('#/login')) location.hash = '#/login'; }

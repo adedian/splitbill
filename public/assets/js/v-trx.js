@@ -104,7 +104,7 @@ export async function trxForm({ id }) {
 export async function trxDetail({ id }) {
   const d = await GET('transactions/' + id); const t = d.trx;
   const canEdit = (isAdmin() || t.created_by === S.user.id) && t.status !== 'void' && !t.locked;
-  const byUser = {}; d.items.forEach((i) => (byUser[i.user_id] ||= []).push(i));
+  const byUser = {}; d.items.forEach((i) => (byUser[i.user_id] = byUser[i.user_id] || []).push(i));
   const sh = Object.fromEntries(d.shares.map((s) => [s.user_id, s])); const mx = Math.max(1, ...d.shares.map((s) => +(s.adjusted ?? s.line)));
   const f = t.factor == null ? null : +t.factor;
   return {

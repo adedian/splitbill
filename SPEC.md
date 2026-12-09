@@ -1,4 +1,4 @@
-# SPEC — Split Bill & Totalan Hutang (PHP Native + MySQL)
+# SPEC — SplitBill — Totalan Hutang (PHP Native + MySQL)
 
 > Acuan tunggal proyek. Ringkas tapi lengkap: ganti prompt panjang dengan file ini.
 > Sumber: `Aplikasi Totalan Hutang.xlsx` (Sheet1, FORM G:K + REPORT O:R). Status: **DISETUJUI (default Q1–Q10) → DIBANGUN.** Lihat README.md untuk instalasi & operasional.

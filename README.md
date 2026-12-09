@@ -1,4 +1,4 @@
-# Split Bill & Totalan Hutang
+# SplitBill — Totalan Hutang
 
 PHP Native 8+ · MySQL/MariaDB · JS (ES module, tanpa build) · PWA · realtime SSE (fallback polling).
 Spesifikasi & bedah Excel: [SPEC.md](SPEC.md). Rumus bisnis mengikuti `Aplikasi Totalan Hutang.xlsx`.

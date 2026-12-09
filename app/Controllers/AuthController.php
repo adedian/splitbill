@@ -5,7 +5,12 @@ final class AuthController {
     $u = Auth::user();
     return ['user' => $u ? self::pub($u) : null, 'csrf' => Auth::csrf(), 'realtime' => cfg('realtime', 'sse'), 'poll_ms' => (int)cfg('poll_ms', 8000), 'last_event' => $u ? Realtime::lastId((int)$u['id']) : 0,
       'unread' => $u ? (int)Db::val('SELECT COUNT(*) FROM notifications WHERE user_id=? AND read_at IS NULL', [$u['id']]) : 0,
-      'app_name' => Db::val("SELECT svalue FROM application_settings WHERE skey='app_name'") ?: 'Split Bill'];
+      'app_name' => self::appName()];
+  }
+  // Nama lama "Split Bill" (tersimpan di instalasi lama) otomatis tampil sebagai "SplitBill".
+  static function appName(): string {
+    $n = (string)Db::val("SELECT svalue FROM application_settings WHERE skey='app_name'");
+    return ($n === '' || strcasecmp($n, 'Split Bill') === 0) ? 'SplitBill' : $n;
   }
   static function login(array $p, array $in): array {
     $name = mb_strtolower(trim((string)($in['username'] ?? ''))); $pass = (string)($in['password'] ?? '');

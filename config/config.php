@@ -7,7 +7,7 @@ return [
     'user' => getenv('SB_DB_USER') ?: 'root',
     'pass' => getenv('SB_DB_PASS') ?: '',
   ],
-  'app' => ['name' => 'Split Bill', 'tz' => 'Asia/Jakarta', 'debug' => false],
+  'app' => ['name' => 'SplitBill', 'tz' => 'Asia/Jakarta', 'debug' => false],
   'realtime' => 'sse',   // 'sse' | 'poll' (hosting gratis: gunakan 'poll')
   'poll_ms' => 8000,
   'install_key' => null, // kunci installer web (isi di config/local.php)

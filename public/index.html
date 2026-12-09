@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Split Bill</title>
+<title>SplitBill</title>
 <meta name="theme-color" content="#4A4170">
 <meta name="description" content="Split bill & totalan hutang realtime">
 <script>if (location.protocol === 'http:' && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <!-- Font tidak boleh menahan render/skrip: jaringan yang memblokir/lambat ke Google (kantor, ISP) akan membuat halaman "memuat terus". -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"></noscript>
+<noscript><style>#splash{display:none!important}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"></noscript>
 <script>
 /* Penjaga pemuatan: bila aplikasi tidak siap dalam 12 detik, bersihkan service worker + cache lama (sekali, otomatis),
    lalu tampilkan penyebab & tombol coba lagi alih-alih "Memuat…" selamanya. app.js memanggil window.__sbOk() saat siap. */
@@ -55,8 +55,63 @@
 </script>
 </head>
 <body>
-<div id="app"><div class="login"><div class="card"><h1>Split Bill</h1><p class="muted">Memuat…</p></div></div></div>
+<!-- Layar pembuka: tampil seketika (HTML+CSS murni, tanpa menunggu JS) setiap aplikasi dibuka. app.js menutupnya setelah aplikasi siap. -->
+<div id="splash" role="status" aria-live="polite" aria-label="Memuat SplitBill">
+  <svg class="sp-circuit" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="#6E62A6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+      <path d="M0 96 L34 62 L132 62"/><path d="M360 70 L326 70 L296 40 L246 40"/><path d="M0 150 L18 168 L18 250"/><path d="M360 128 L342 146 L342 230"/>
+      <path d="M0 470 L40 510 L40 560 L96 616 L170 616"/><path d="M360 440 L326 474 L326 548 L280 594 L226 594"/><path d="M60 600 L110 600 M250 612 L300 612"/>
+    </g>
+    <g fill="#6E62A6" opacity=".85"><circle class="sp-node" cx="132" cy="62" r="3.4"/><circle class="sp-node n2" cx="246" cy="40" r="3.4"/><circle class="sp-node n3" cx="18" cy="250" r="3"/><circle class="sp-node n2" cx="342" cy="230" r="3"/><circle class="sp-node" cx="170" cy="616" r="3"/><circle class="sp-node n3" cx="226" cy="594" r="3"/></g>
+  </svg>
+  <div class="sp-in">
+    <div class="sp-title"><div class="sp-name">SplitBill</div><div class="sp-tag">Split bill &amp; totalan hutang, realtime</div></div>
+    <div class="sp-stage">
+      <svg class="mascot" viewBox="0 0 320 300" role="img" aria-label="Maskot SplitBill sedang lahap makan risol" xmlns="http://www.w3.org/2000/svg">
+        <path d="M58 150 Q48 38 160 16 Q272 38 264 150 Q280 252 160 272 Q40 252 58 150Z" fill="#3E3563"/>
+        <ellipse cx="160" cy="280" rx="122" ry="9" fill="#2A2347" opacity=".75"/>
+        <g class="m-body">
+          <path d="M52 262 Q36 178 108 150 Q160 138 212 150 Q284 178 268 262 Q160 296 52 262Z" fill="#F4C531"/>
+          <path d="M54 244 Q160 280 266 244 Q268 254 268 262 Q160 296 52 262 Q52 254 54 244Z" fill="#E0A81E" opacity=".55"/>
+          <ellipse cx="160" cy="152" rx="64" ry="22" fill="#E0A81E"/>
+          <path d="M100 238 Q160 224 220 238 L232 268 Q160 286 88 268Z" fill="#EDB925"/>
+          <path d="M100 238 Q160 224 220 238" fill="none" stroke="#D49A18" stroke-width="3" stroke-linecap="round"/>
+          <path d="M147 168 Q144 186 148 204 M173 168 Q176 186 172 204" fill="none" stroke="#FFF1C2" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="148" cy="206" r="3.4" fill="#FFF1C2"/><circle cx="172" cy="206" r="3.4" fill="#FFF1C2"/>
+        </g>
+        <path d="M96 170 Q62 202 100 228" fill="none" stroke="#F4C531" stroke-width="30" stroke-linecap="round"/>
+        <circle cx="106" cy="224" r="13" fill="#FBD7BC"/><path d="M100 218 v8 M106 216 v10 M112 218 v8" fill="none" stroke="#E2B294" stroke-width="2" stroke-linecap="round"/>
+        <g class="m-head">
+          <ellipse cx="106" cy="106" rx="9" ry="11" fill="#F6C9A8"/><ellipse cx="214" cy="106" rx="9" ry="11" fill="#F6C9A8"/>
+          <ellipse cx="160" cy="102" rx="54" ry="48" fill="#FBD7BC"/>
+          <path d="M104 92 Q98 34 160 32 Q222 34 216 92 Q160 74 104 92Z" fill="#2B2547"/>
+          <path d="M101 88 Q160 68 219 88 L220 108 Q160 90 100 108Z" fill="#3A3260"/>
+          <path d="M122 82 L121 99 M140 77 L139 94 M160 75 L160 92 M180 77 L181 94 M198 82 L199 99" stroke="#2B2547" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+          <circle cx="123" cy="118" r="12" fill="#F79A9A" opacity=".85"/><circle cx="197" cy="118" r="12" fill="#F79A9A" opacity=".85"/>
+          <g class="m-eyes" fill="none" stroke="#2B2547" stroke-width="3.6" stroke-linecap="round"><path d="M127 107 Q136 97 145 107"/><path d="M175 107 Q184 97 193 107"/></g>
+          <path d="M157 115 Q160 118 163 115" fill="none" stroke="#E2A586" stroke-width="2.6" stroke-linecap="round"/>
+          <g class="m-mouth"><ellipse cx="160" cy="131" rx="15" ry="9.5" fill="#7A2330"/><ellipse cx="160" cy="136" rx="8" ry="3.8" fill="#F26D7D"/></g>
+        </g>
+        <g class="m-steam" fill="none" stroke="#D5CDF2" stroke-width="5" stroke-linecap="round">
+          <path class="s1" d="M244 112 q-9 -10 0 -20 q9 -10 0 -20"/><path class="s2" d="M258 118 q-9 -10 0 -20 q9 -10 0 -20"/><path class="s3" d="M236 100 q-9 -10 0 -20 q9 -10 0 -20"/>
+        </g>
+        <g class="m-arm">
+          <path d="M238 186 Q266 178 248 156" fill="none" stroke="#F4C531" stroke-width="30" stroke-linecap="round"/>
+          <g transform="translate(226 150) rotate(36)"><g class="m-risol">
+            <rect x="-46" y="-12" width="46" height="24" rx="12" fill="#D9892B"/>
+            <rect x="-43" y="-10" width="38" height="8" rx="4" fill="#EDAA4A" opacity=".75"/>
+            <circle cx="-30" cy="4" r="1.6" fill="#B8691C"/><circle cx="-20" cy="6" r="1.4" fill="#B8691C"/><circle cx="-10" cy="3" r="1.5" fill="#B8691C"/><circle cx="-36" cy="-3" r="1.3" fill="#F4C97A"/>
+            <path d="M-45 -4 q-6 4 -2 9" fill="none" stroke="#FFE08A" stroke-width="3" stroke-linecap="round"/>
+          </g></g>
+          <circle cx="236" cy="158" r="13" fill="#FBD7BC"/><path d="M229 151 q6 -5 12 -1 M228 158 q7 -4 13 0" fill="none" stroke="#E2B294" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="sp-pill"><span>Memuat aplikasi</span><i class="dots" aria-hidden="true"><b></b><b></b><b></b></i></div>
+  </div>
+</div>
+<div id="app"></div>
 <noscript><p style="padding:24px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
-<script type="module" src="assets/js/app.js?v=9"></script>
+<script type="module" src="assets/js/app.js?v=10"></script>
 </body>
 </html>

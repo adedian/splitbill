@@ -1,4 +1,4 @@
--- Split Bill & Totalan Hutang — skema MySQL/MariaDB (InnoDB, utf8mb4)
+-- SplitBill — Totalan Hutang — skema MySQL/MariaDB (InnoDB, utf8mb4)
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -216,4 +216,4 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO application_settings(skey,svalue) VALUES ('app_name','Split Bill'),('default_mode','excel');
+INSERT IGNORE INTO application_settings(skey,svalue) VALUES ('app_name','SplitBill'),('default_mode','excel');

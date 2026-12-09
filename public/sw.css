@@ -1,7 +1,7 @@
 // Service worker: shell dapat dibuka offline; API/SSE tidak pernah di-cache (data keuangan selalu dari server).
-const V = 'sb-v12';
+const V = 'sb-v13';
 const SHELL = ['./', 'index.html', 'manifest.css', 'assets/style.css', 'assets/icons/favicon.svg',
-  ...['app', 'core', 'eater', 'push', 'v-home', 'v-trx', 'v-report', 'v-period', 'v-pay', 'v-admin'].map((n) => `assets/js/${n}.js`)];
+  ...['app', 'core', 'push', 'v-home', 'v-trx', 'v-report', 'v-period', 'v-pay', 'v-admin'].map((n) => `assets/js/${n}.js`)];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 // ---- Web Push: tampilkan notifikasi sistem walau aplikasi ditutup ----
@@ -11,7 +11,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (wins.some((c) => c.visibilityState === 'visible' && c.focused)) return;   // aplikasi sedang dibuka: cukup badge/toast di dalam app
-    await self.registration.showNotification(d.title || 'Split Bill', {
+    await self.registration.showNotification(d.title || 'SplitBill', {
       body: d.body || '', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png',
       data: { url: d.url || './#/notif' }, tag: d.tag || undefined, lang: 'id',
     });

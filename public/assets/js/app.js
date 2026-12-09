@@ -1,5 +1,4 @@
 import { S, html, esc, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
-import { EATER } from './eater.js';
 import { initPushUi, syncPush } from './push.js';
 import home from './v-home.js';
 import { trxList, trxForm, trxDetail } from './v-trx.js';
@@ -8,19 +7,31 @@ import { periodList, periodForm, periodDetail } from './v-period.js';
 import pay from './v-pay.js';
 import { members, profile, notif, logView, settings } from './v-admin.js';
 
+/* Layar pembuka (HTML di index.html) selalu tampil saat aplikasi dibuka. Maskotnya dipakai ulang di halaman login. */
+const MASCOT = document.querySelector('#splash .mascot')?.outerHTML || '';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hideSplash(slide) {
+  const s = document.getElementById('splash'); if (!s) return;
+  const wait = Math.max(0, (REDUCED ? 900 : 3000) - performance.now());   // minimal tampil ±3 dtk sejak halaman dibuka
+  setTimeout(() => {
+    s.classList.add(slide ? 'slide' : 'fade');
+    if (slide) { document.body.classList.add('sp-slide'); setTimeout(() => document.body.classList.remove('sp-slide'), 800); }
+    setTimeout(() => { s.remove(); $('#lf input')?.focus(); }, REDUCED ? 0 : 750);
+  }, wait);
+}
+
 const NAV = [['/', 'Beranda', 'home'], ['/trx', 'Transaksi', 'receipt'], ['/report', 'Laporan', 'chart'], ['/period', 'Totalan', 'layers'], ['/pay', 'Bayar', 'wallet']];
 
 async function login() {
   return {
     shell: false, live: false, html: html`<div class="login view-in"><form class="card" id="lf" novalidate>
-      <div class="eater">${raw(EATER)}</div>
+      <div class="eater">${raw(MASCOT)}</div>
       <h1>${S.appName}</h1><p class="muted" style="margin-bottom:22px">Split bill & totalan hutang, realtime.</p>
       <label class="field"><span>Username atau email</span><input name="username" autocomplete="username" autocapitalize="none" required></label>
       <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn peach block" type="submit">Masuk</button></form></div>`,
     bind(root) {
-      const f = $('#lf', root); f.username.focus();
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('.eater svg', root)?.pauseAnimations?.();
+      const f = $('#lf', root); if (!document.getElementById('splash')) f.username.focus();
       f.onsubmit = (e) => { e.preventDefault(); busy($('button', f), async () => { await POST('login', { username: f.username.value, password: f.password.value }); await boot(); startRealtime(); location.hash = '#/'; }); };
     },
   };
@@ -95,12 +106,12 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 
 (async () => {
   try { await boot(); } catch (e) {
-    window.__sbOk?.();
+    window.__sbOk?.(); hideSplash(false);
     app.innerHTML = `<div class="login"><div class="card"><h1>Tidak dapat terhubung</h1><p class="muted" style="margin-bottom:16px">${esc(e.offline ? 'Server tidak merespons.' : e.message)}</p><button class="btn peach block" id="reload" type="button">Coba lagi</button></div></div>`;
     $('#reload')?.addEventListener('click', () => location.reload());
     return;
   }
   initPushUi();
   if (S.user) { startRealtime(); syncPush(); }
-  try { await render(); } finally { window.__sbOk?.(); try { sessionStorage.removeItem('sbreset'); } catch { /* abaikan */ } }
+  try { await render(); } finally { window.__sbOk?.(); hideSplash(!!S.user); try { sessionStorage.removeItem('sbreset'); } catch { /* abaikan */ } }
 })();

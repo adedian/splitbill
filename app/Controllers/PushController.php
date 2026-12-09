@@ -26,7 +26,7 @@ final class PushController {
     if (!Push::enabled()) throw new HttpError(503, 'Notifikasi push tidak tersedia di server ini (butuh ekstensi openssl & curl)');
     ob_start();   // peringatan PHP dari hosting tidak boleh merusak JSON
     try {
-      $r = Push::deliver([[(int)$u['id'], Push::payload('Notifikasi aktif 🎉', 'Halo ' . explode(' ', $u['name'])[0] . ', notifikasi Split Bill sudah berfungsi di perangkat ini.', '#/notif')]]);
+      $r = Push::deliver([[(int)$u['id'], Push::payload('Notifikasi aktif 🎉', 'Halo ' . explode(' ', $u['name'])[0] . ', notifikasi SplitBill sudah berfungsi di perangkat ini.', '#/notif')]]);
     } catch (Throwable $e) {
       error_log('Push test: ' . $e->getMessage());
       throw new HttpError(500, 'Gagal mengirim: ' . $e->getMessage());

@@ -105,13 +105,46 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;cursor:pointer}
 [hidden]{display:none!important}
 .steps{margin:0 0 4px;padding-left:22px;line-height:1.6}.steps li{margin-bottom:6px}
 .eater{display:grid;place-items:center;margin:-8px 0 10px}
-.eater svg{width:min(250px,80%);height:auto;vertical-align:baseline;overflow:visible}
-.eat-belly{transform-box:fill-box;transform-origin:50% 100%;animation:eatBelly 1.6s ease-in-out infinite alternate}
-.eat-head{animation:eatBob .8s ease-in-out infinite alternate}
-@keyframes eatBelly{to{transform:scale(1.02,1.035)}}
-@keyframes eatBob{to{transform:translateY(-1.6px)}}
-@media (prefers-reduced-motion:reduce){.eat-belly,.eat-head{animation:none}}
+.eater svg{width:min(230px,72%);height:auto;vertical-align:baseline;overflow:visible}
 .login h1{font-size:34px;color:var(--peach);margin-bottom:4px}
 .proof{display:block;max-width:100%;border-radius:16px;margin-top:8px}
 .conn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;padding:6px 14px;border-radius:14px;background:var(--pink);color:var(--ink);font-size:12px;font-weight:600}
+
+/* ---- layar pembuka SplitBill + maskot ---- */
+#splash{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(120% 80% at 50% 38%,#51477D 0%,var(--bg) 55%,#3C3358 100%);color:var(--peach);
+ transition:transform .65s cubic-bezier(.76,0,.24,1),opacity .5s ease}
+#splash.fade{opacity:0;transform:scale(1.05);pointer-events:none}
+#splash.slide{transform:translateX(-100%);pointer-events:none}
+body.sp-slide #app{animation:appSlide .65s cubic-bezier(.76,0,.24,1) backwards}
+@keyframes appSlide{from{transform:translateX(100%)}}
+.sp-circuit{position:absolute;inset:0;width:100%;height:100%;vertical-align:baseline}
+.sp-node{animation:spNode 2.4s ease-in-out infinite}.sp-node.n2{animation-delay:.8s}.sp-node.n3{animation-delay:1.6s}
+@keyframes spNode{50%{opacity:.25}}
+.sp-in{position:relative;width:min(380px,100%);height:100%;max-height:760px;padding:calc(7vh + env(safe-area-inset-top)) 24px calc(5vh + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.sp-title{text-align:center;animation:spDrop .7s cubic-bezier(.2,.9,.3,1.2) backwards}
+.sp-name{font-size:clamp(38px,12vw,52px);font-weight:800;letter-spacing:1px;line-height:1.05;color:var(--peach);text-shadow:0 3px 0 rgba(30,22,58,.35),0 8px 22px rgba(20,12,44,.45)}
+.sp-tag{margin-top:6px;font-size:clamp(12px,3.6vw,14px);font-weight:500;letter-spacing:.3px;color:var(--peach);opacity:.9}
+.sp-stage{flex:1;min-height:0;width:100%;display:grid;place-items:center;padding:4vh 0}
+.sp-stage .mascot{width:min(380px,100%);max-height:100%;height:auto;vertical-align:baseline;overflow:visible;animation:spPop .8s cubic-bezier(.2,.9,.3,1.15) .12s backwards}
+.sp-pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(300px,86%);min-height:52px;border-radius:26px;background:var(--peach);color:var(--ink);font-weight:700;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;box-shadow:0 10px 24px rgba(20,12,44,.5),inset 0 -3px 0 rgba(150,90,30,.18);animation:spUp .7s ease .25s backwards}
+.dots{display:inline-flex;gap:4px}.dots b{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:spDot 1s ease-in-out infinite}.dots b:nth-child(2){animation-delay:.16s}.dots b:nth-child(3){animation-delay:.32s}
+@keyframes spDot{0%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes spDrop{from{opacity:0;transform:translateY(-26px)}}
+@keyframes spPop{from{opacity:0;transform:scale(.86) translateY(14px)}}
+@keyframes spUp{from{opacity:0;transform:translateY(18px)}}
+.mascot *{transform-box:fill-box}
+.m-body{transform-origin:50% 100%;animation:mBreath 3.2s ease-in-out infinite}
+.m-head{transform-box:view-box;animation:mBob 1.6s ease-in-out infinite}
+.m-eyes{transform-origin:50% 50%;animation:mBlink 4s infinite}
+.m-mouth{transform-origin:50% 0;animation:mMouth 1.6s ease-in-out infinite}
+.m-arm{animation:mArm 4.8s ease-in-out infinite}
+.m-risol{transform-origin:100% 50%;animation:mRisol 4.8s ease-in-out infinite}
+.m-steam path{opacity:0;animation:mSteam 3.2s ease-out infinite}.m-steam .s2{animation-delay:1.05s}.m-steam .s3{animation-delay:2.1s}
+@keyframes mBreath{50%{transform:scale(1.018,1.03)}}
+@keyframes mBob{0%,100%{transform:translateY(0)}12%{transform:translateY(-3px)}36%{transform:translateY(0)}46%,66%,86%{transform:translateY(1.5px)}56%,76%,96%{transform:translateY(-1px)}}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes mMouth{0%,100%{transform:scaleY(.35)}8%,28%{transform:scaleY(1.15)}36%{transform:scaleY(.35)}46%,66%,86%{transform:scaleY(.75)}56%,76%,96%{transform:scaleY(.35)}}
+@keyframes mArm{0%,17%,33.3%,50%,66.6%,83%,100%{transform:translate(10px,10px)}4%,9%{transform:translate(-14px,-4px)}37.3%,42%{transform:translate(-22px,-10px)}70.6%,75%{transform:translate(-30px,-16px)}}
+@keyframes mRisol{0%,7%{transform:scaleX(1);opacity:1}8%,40.3%{transform:scaleX(.8)}41.3%,73.7%{transform:scaleX(.6)}74.7%,92%{transform:scaleX(.42);opacity:1}95%{transform:scaleX(.42);opacity:0}96%{transform:scaleX(1);opacity:0}99%,100%{transform:scaleX(1);opacity:1}}
+@keyframes mSteam{0%{opacity:0;transform:translateY(8px)}25%{opacity:.7}100%{opacity:0;transform:translateY(-26px)}}
 @media(max-width:380px){.big{font-size:28px}.main{padding-left:14px;padding-right:14px}.grid3{grid-template-columns:1fr 1fr}}

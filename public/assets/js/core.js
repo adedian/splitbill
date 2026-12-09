@@ -1,5 +1,5 @@
 // Inti frontend: state, api, template aman-XSS, UI helper, ikon.
-export const S = { user: null, csrf: '', users: [], uMap: new Map(), last: 0, unread: 0, appName: 'Split Bill' };
+export const S = { user: null, csrf: '', users: [], uMap: new Map(), last: 0, unread: 0, appName: 'SplitBill' };
 
 /* ---------- template aman XSS ---------- */
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }

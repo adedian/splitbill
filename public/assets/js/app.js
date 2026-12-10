@@ -1,4 +1,4 @@
-import { S, html, esc, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr } from './core.js';
+import { S, html, esc, raw, ic, $, boot, POST, GET, toast, busy, avatar, onRealtime, startRealtime, stopRealtime, updateBadge, empty, skeleton, markErr, recoverChallenge } from './core.js';
 import { initPushUi, syncPush } from './push.js';
 import home from './v-home.js';
 import { trxList, trxForm, trxDetail } from './v-trx.js';
@@ -106,11 +106,13 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 
 (async () => {
   try { await boot(); } catch (e) {
+    if (e.challenge && recoverChallenge()) return;   // pemeriksaan keamanan hosting: muat ulang otomatis (maks. 2×), splash tetap tampil
     window.__sbOk?.(); hideSplash(false);
     app.innerHTML = `<div class="login"><div class="card"><h1>Tidak dapat terhubung</h1><p class="muted" style="margin-bottom:16px">${esc(e.offline ? 'Server tidak merespons.' : e.message)}</p><button class="btn peach block" id="reload" type="button">Coba lagi</button></div></div>`;
-    $('#reload')?.addEventListener('click', () => location.reload());
+    $('#reload')?.addEventListener('click', () => { if (e.challenge) recoverChallenge(true); else location.reload(); });
     return;
   }
+  try { sessionStorage.removeItem('sbch'); } catch { /* abaikan */ }
   initPushUi();
   if (S.user) { startRealtime(); syncPush(); }
   try { await render(); } finally { window.__sbOk?.(); hideSplash(!!S.user); try { sessionStorage.removeItem('sbreset'); } catch { /* abaikan */ } }

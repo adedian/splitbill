@@ -1,8 +1,14 @@
 // Service worker: shell dapat dibuka offline; API/SSE tidak pernah di-cache (data keuangan selalu dari server).
-const V = 'sb-v13';
+const V = 'sb-v14';
 const SHELL = ['./', 'index.html', 'manifest.css', 'assets/style.css', 'assets/icons/favicon.svg',
   ...['app', 'core', 'push', 'v-home', 'v-trx', 'v-report', 'v-period', 'v-pay', 'v-admin'].map((n) => `assets/js/${n}.js`)];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+// Pasang hanya bila SEMUA file shell asli: halaman "pemeriksaan keamanan" hosting (HTML dengan aes.js) tidak boleh masuk cache sebagai .js/.css/index.
+const precache = (c, u) => fetch(new Request(u, { cache: 'reload' })).then(async (r) => {
+  const html = /text\/html/.test(r.headers.get('content-type') || ''), doc = u === './' || u === 'index.html';
+  if (!r.ok || html !== doc || (html && /aes\.js/.test(await r.clone().text()))) throw new Error('shell tidak valid: ' + u);
+  return c.put(u, r);
+});
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((u) => precache(c, u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 // ---- Web Push: tampilkan notifikasi sistem walau aplikasi ditutup ----
 self.addEventListener('push', (e) => {
@@ -34,6 +40,13 @@ self.addEventListener('fetch', (e) => {
   // Simpan ke cache hanya jika jenis isinya sesuai: halaman "bot challenge" hosting (HTML) tidak boleh menggantikan file .js/.css di cache.
   const nav = e.request.mode === 'navigate';
   const good = (r) => r.ok && (nav ? /text\/html/.test(r.headers.get('content-type') || '') : !/text\/html/.test(r.headers.get('content-type') || ''));
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => { if (good(r)) { const c = r.clone(); caches.open(V).then((x) => x.put(e.request, c)); } return r; })
+  // Hosting gratis kadang membalas file .js/.css dengan halaman "pemeriksaan keamanan" (HTML): pakai salinan cache bila ada, jangan teruskan HTML itu.
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(async (r) => {
+    if (!nav && /text\/html/.test(r.headers.get('content-type') || '')) { const m = await caches.match(e.request, { ignoreSearch: true }); if (m) return m; }
+    if (good(r)) {
+      const c = r.clone(), t = nav ? r.clone().text().then((s) => !/aes\.js/.test(s)).catch(() => false) : Promise.resolve(true);   // halaman tantangan jangan disimpan sebagai index
+      t.then((ok) => ok && caches.open(V).then((x) => x.put(e.request, c)));
+    }
+    return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then((m) => m || caches.match('index.html'))));
 });

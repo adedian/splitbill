@@ -52,6 +52,16 @@ export const STATUS = {
 export const tag = (s) => { const [t, c] = STATUS[s] || [s, '']; return html`<span class="tag ${c}">${t}</span>`; };
 
 /* ---------- API ---------- */
+/** Halaman tantangan anti-bot hosting (berisi aes.js) — bukan respons aplikasi. */
+export const isChallenge = (t) => /^\s*<html><body><script[^>]*src=["']\/?aes\.js["']/i.test(String(t || ''));
+/** Muat ulang halaman supaya browser menjalankan sendiri pemeriksaan hosting. Otomatis maksimal 2×/sesi; force=true dari tombol. */
+export function recoverChallenge(force = false) {
+  let n = 0; try { n = Number(sessionStorage.getItem('sbch') || 0); } catch { /* abaikan */ }
+  if (!force && n >= 2) return false;
+  try { sessionStorage.setItem('sbch', String(n + 1)); } catch { /* abaikan */ }
+  location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+  return true;
+}
 export async function api(method, route, body, opt = {}) {
   const [r, q] = route.split('?');
   const url = 'api.php?r=' + r + (q ? '&' + q : '');
@@ -63,7 +73,14 @@ export async function api(method, route, body, opt = {}) {
   // Batas waktu: server/jaringan yang menggantung tidak boleh membuat layar "memuat" selamanya (unggahan foto diberi waktu lebih longgar).
   const ac = new AbortController(); const to = setTimeout(() => ac.abort(), body instanceof FormData ? 120000 : 25000);
   try { res = await fetch(url, { method, headers: h, body: b, credentials: 'same-origin', signal: ac.signal }); } catch (e) { clearTimeout(to); const er = new Error(e.name === 'AbortError' ? 'Server terlalu lama merespons' : 'Tidak ada koneksi ke server'); er.offline = true; throw er; }
-  try { j = await res.json(); } catch { j = { ok: false, error: 'Respon server tidak valid' }; } finally { clearTimeout(to); }
+  let txt = '';
+  try { txt = await res.text(); } catch { /* dianggap tidak valid */ } finally { clearTimeout(to); }
+  try { j = JSON.parse(txt); } catch { j = null; }
+  if (!j || typeof j !== 'object') {
+    // Hosting gratis kadang membalas halaman "pemeriksaan keamanan" (HTML) alih-alih JSON saat cookie-nya habis/tidak cocok.
+    if (isChallenge(txt)) { const er = new Error('Pemeriksaan keamanan hosting menghalangi sambungan. Muat ulang halaman.'); er.challenge = true; er.status = res.status; throw er; }
+    j = { ok: false, error: 'Respon server tidak valid' };
+  }
   if (!j.ok) {
     const e = new Error(j.error || 'Gagal'); e.status = res.status; e.fields = j.fields || {}; e.data = j;
     if (res.status === 401 && !opt.quiet) { S.user = null; if (!location.hash.startsWith('#/login')) location.hash = '#/login'; }
@@ -141,7 +158,10 @@ export function startRealtime() {
     es.addEventListener('msg', (e) => { S.last = Number(e.lastEventId) || S.last; const d = JSON.parse(e.data); handle(d.type, d.payload); });
     es.onerror = () => { clearTimeout(bt); bt = setTimeout(() => mark(false), 6000); if (!document.hidden && ++errs >= 6) { es.close(); startRealtime(); } };
   } else {
-    const tick = async () => { if (document.hidden) return; try { const d = await api('GET', 'events?since=' + S.last, undefined, { quiet: true }); mark(true); S.last = d.last; d.events.forEach((e) => handle(e.type, e.payload)); } catch (e) { mark(false); } };
+    const tick = async () => { if (document.hidden) return; try { const d = await api('GET', 'events?since=' + S.last, undefined, { quiet: true }); mark(true); S.last = d.last; d.events.forEach((e) => handle(e.type, e.payload)); } catch (e) {
+      mark(false); const c = $('.conn');
+      if (e.challenge && c) { c.textContent = 'Sesi keamanan hosting habis — ketuk untuk memuat ulang'; c.style.cursor = 'pointer'; c.onclick = () => recoverChallenge(true); }
+    } };
     pollT = setInterval(tick, S.pollMs || 8000);
   }
 }
